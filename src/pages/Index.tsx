@@ -1,11 +1,69 @@
-// Update this page (the content is just a fallback if you fail to update the page)
+import { useState } from "react";
+import { DashboardStats } from "@/components/DashboardStats";
+import { AddSaleForm } from "@/components/AddSaleForm";
+import { SalesList } from "@/components/SalesList";
+import { SalesChart } from "@/components/SalesChart";
+import { Navigation } from "@/components/Navigation";
+import { Store } from "lucide-react";
+import minibillIcon from "@/assets/minibill-icon.png";
 
 const Index = () => {
+  const [activeTab, setActiveTab] = useState('dashboard');
+
+  const renderContent = () => {
+    switch (activeTab) {
+      case 'dashboard':
+        return (
+          <div className="space-y-6">
+            <DashboardStats />
+            <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
+              <SalesChart />
+              <SalesList />
+            </div>
+          </div>
+        );
+      case 'add-sale':
+        return <AddSaleForm />;
+      case 'analytics':
+        return (
+          <div className="space-y-6">
+            <SalesChart />
+            <DashboardStats />
+          </div>
+        );
+      case 'history':
+        return <SalesList />;
+      default:
+        return null;
+    }
+  };
+
   return (
-    <div className="min-h-screen flex items-center justify-center bg-background">
-      <div className="text-center">
-        <h1 className="text-4xl font-bold mb-4">Welcome to Your Blank App</h1>
-        <p className="text-xl text-muted-foreground">Start building your amazing project here!</p>
+    <div className="min-h-screen bg-background">
+      {/* Header */}
+      <header className="bg-card border-b border-border sticky top-0 z-40">
+        <div className="max-w-7xl mx-auto px-4 py-4">
+          <div className="flex items-center justify-between">
+            <div className="flex items-center gap-3">
+              <img src={minibillIcon} alt="MiniBill" className="h-8 w-8" />
+              <div>
+                <h1 className="text-xl font-bold">MiniBill</h1>
+                <p className="text-sm text-muted-foreground">Sales Tracker</p>
+              </div>
+            </div>
+            <Store className="h-6 w-6 text-primary" />
+          </div>
+        </div>
+      </header>
+
+      {/* Main Content */}
+      <main className="max-w-7xl mx-auto px-4 py-6 pb-20">
+        {renderContent()}
+      </main>
+
+      {/* Bottom Navigation */}
+      <div className="fixed bottom-0 left-0 right-0 z-50">
+        <Navigation activeTab={activeTab} onTabChange={setActiveTab} />
       </div>
     </div>
   );
