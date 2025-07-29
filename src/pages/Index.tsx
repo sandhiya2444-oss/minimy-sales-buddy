@@ -5,7 +5,7 @@ import { SalesList } from "@/components/SalesList";
 import { SalesChart } from "@/components/SalesChart";
 import { Navigation } from "@/components/Navigation";
 import { Store } from "lucide-react";
-import teaTrafficLogo from "@/assets/tea-traffic-logo.png";
+// Using the exact logo from public folder
 
 const Index = () => {
   const [activeTab, setActiveTab] = useState('dashboard');
@@ -45,7 +45,7 @@ const Index = () => {
         <div className="max-w-7xl mx-auto px-4 py-4">
           <div className="flex items-center justify-between">
             <div className="flex items-center gap-3">
-              <img src={teaTrafficLogo} alt="Tea Traffic" className="h-8 w-8" />
+              <img src="/lovable-uploads/21a534c3-254e-4b09-af6c-ec42f4422ac4.png" alt="Tea Traffic" className="h-10 w-10 rounded-lg" />
               <div>
                 <h1 className="text-xl font-bold">Tea Traffic</h1>
                 <p className="text-sm text-muted-foreground">Feel the Refreshment</p>
