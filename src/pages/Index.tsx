@@ -5,7 +5,7 @@ import { SalesList } from "@/components/SalesList";
 import { SalesChart } from "@/components/SalesChart";
 import { Navigation } from "@/components/Navigation";
 import { Store } from "lucide-react";
-import minibillIcon from "@/assets/minibill-icon.png";
+import teaTrafficLogo from "@/assets/tea-traffic-logo.png";
 
 const Index = () => {
   const [activeTab, setActiveTab] = useState('dashboard');
@@ -45,10 +45,10 @@ const Index = () => {
         <div className="max-w-7xl mx-auto px-4 py-4">
           <div className="flex items-center justify-between">
             <div className="flex items-center gap-3">
-              <img src={minibillIcon} alt="MiniBill" className="h-8 w-8" />
+              <img src={teaTrafficLogo} alt="Tea Traffic" className="h-8 w-8" />
               <div>
-                <h1 className="text-xl font-bold">MiniBill</h1>
-                <p className="text-sm text-muted-foreground">Sales Tracker</p>
+                <h1 className="text-xl font-bold">Tea Traffic</h1>
+                <p className="text-sm text-muted-foreground">Feel the Refreshment</p>
               </div>
             </div>
             <Store className="h-6 w-6 text-primary" />
