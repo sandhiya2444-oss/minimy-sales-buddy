@@ -14,48 +14,53 @@ export const SalesForecast = () => {
   const { sales } = useSalesData();
 
   const generateForecast = (): ForecastData[] => {
-    if (sales.length < 7) {
+    try {
+      if (sales.length < 7) {
+        return [];
+      }
+
+      // Get last 30 days of sales data
+      const last30Days = Array.from({ length: 30 }, (_, i) => {
+        const date = new Date();
+        date.setDate(date.getDate() - (29 - i));
+        return date.toDateString();
+      });
+
+      const dailyRevenue = last30Days.map(dateStr => {
+        const daySales = sales.filter(sale => sale.timestamp.toDateString() === dateStr);
+        const revenue = daySales.reduce((sum, sale) => sum + sale.total, 0);
+        return { date: dateStr, revenue };
+      });
+
+      // Simple moving average for forecast
+      const actualData: ForecastData[] = dailyRevenue.slice(-14).map(day => ({
+        date: new Date(day.date).toLocaleDateString('en-US', { month: 'short', day: 'numeric' }),
+        actual: day.revenue,
+        forecast: day.revenue,
+        type: 'actual' as const
+      }));
+
+      // Calculate trend for next 7 days
+      const recentRevenues = dailyRevenue.slice(-7).map(d => d.revenue);
+      const avgRevenue = recentRevenues.reduce((a, b) => a + b, 0) / recentRevenues.length;
+      const trend = (recentRevenues[recentRevenues.length - 1] - recentRevenues[0]) / 7;
+
+      const forecastData: ForecastData[] = Array.from({ length: 7 }, (_, i) => {
+        const forecastDate = new Date();
+        forecastDate.setDate(forecastDate.getDate() + i + 1);
+        
+        return {
+          date: forecastDate.toLocaleDateString('en-US', { month: 'short', day: 'numeric' }),
+          forecast: Math.max(0, avgRevenue + (trend * (i + 1))),
+          type: 'forecast' as const
+        };
+      });
+
+      return [...actualData, ...forecastData];
+    } catch (error) {
+      console.error('Error generating forecast:', error);
       return [];
     }
-
-    // Get last 30 days of sales data
-    const last30Days = Array.from({ length: 30 }, (_, i) => {
-      const date = new Date();
-      date.setDate(date.getDate() - (29 - i));
-      return date.toDateString();
-    });
-
-    const dailyRevenue = last30Days.map(dateStr => {
-      const daySales = sales.filter(sale => sale.timestamp.toDateString() === dateStr);
-      const revenue = daySales.reduce((sum, sale) => sum + sale.total, 0);
-      return { date: dateStr, revenue };
-    });
-
-    // Simple moving average for forecast
-    const actualData: ForecastData[] = dailyRevenue.slice(-14).map(day => ({
-      date: new Date(day.date).toLocaleDateString('en-US', { month: 'short', day: 'numeric' }),
-      actual: day.revenue,
-      forecast: day.revenue,
-      type: 'actual' as const
-    }));
-
-    // Calculate trend for next 7 days
-    const recentRevenues = dailyRevenue.slice(-7).map(d => d.revenue);
-    const avgRevenue = recentRevenues.reduce((a, b) => a + b, 0) / recentRevenues.length;
-    const trend = (recentRevenues[recentRevenues.length - 1] - recentRevenues[0]) / 7;
-
-    const forecastData: ForecastData[] = Array.from({ length: 7 }, (_, i) => {
-      const forecastDate = new Date();
-      forecastDate.setDate(forecastDate.getDate() + i + 1);
-      
-      return {
-        date: forecastDate.toLocaleDateString('en-US', { month: 'short', day: 'numeric' }),
-        forecast: Math.max(0, avgRevenue + (trend * (i + 1))),
-        type: 'forecast' as const
-      };
-    });
-
-    return [...actualData, ...forecastData];
   };
 
   const forecastData = generateForecast();

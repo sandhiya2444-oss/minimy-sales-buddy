@@ -81,8 +81,10 @@ export const KPICards = () => {
       <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-4">
         {kpis.map((kpi) => {
           const IconComponent = kpi.icon;
+          const borderColor = kpi.color.includes('green') ? 'border-green-600' : 
+                             kpi.color.includes('red') ? 'border-red-600' : 'border-yellow-600';
           return (
-            <Card key={kpi.title} className={`${kpi.bgColor} border-l-4 ${kpi.color.replace('text-', 'border-')}`}>
+            <Card key={kpi.title} className={`${kpi.bgColor} border-l-4 ${borderColor}`}>
               <CardHeader className="pb-3">
                 <div className="flex items-center justify-between">
                   <CardTitle className="text-sm font-medium text-muted-foreground">
