@@ -3,6 +3,9 @@ import { DashboardStats } from "@/components/DashboardStats";
 import { AddSaleForm } from "@/components/AddSaleForm";
 import { SalesList } from "@/components/SalesList";
 import { SalesChart } from "@/components/SalesChart";
+import { SalesForecast } from "@/components/SalesForecast";
+import { CustomerSegmentation } from "@/components/CustomerSegmentation";
+import { KPICards } from "@/components/KPICards";
 import { Navigation } from "@/components/Navigation";
 import { Store } from "lucide-react";
 // Using the exact logo from public folder
@@ -15,6 +18,7 @@ const Index = () => {
       case 'dashboard':
         return (
           <div className="space-y-6">
+            <KPICards />
             <DashboardStats />
             <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
               <SalesChart />
@@ -27,8 +31,9 @@ const Index = () => {
       case 'analytics':
         return (
           <div className="space-y-6">
+            <SalesForecast />
+            <CustomerSegmentation />
             <SalesChart />
-            <DashboardStats />
           </div>
         );
       case 'history':
