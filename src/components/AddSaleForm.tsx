@@ -3,9 +3,115 @@ import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
+import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { Plus, ShoppingCart } from "lucide-react";
 import { useSalesData } from "@/hooks/useSalesData";
 import { useToast } from "@/hooks/use-toast";
+
+const MENU_ITEMS = [
+  // Milk Tea
+  { name: "Milk Tea", price: 10, category: "Milk Tea" },
+  { name: "Ginger Tea", price: 15, category: "Milk Tea" },
+  { name: "Masala Tea", price: 15, category: "Milk Tea" },
+  { name: "Cardamom Tea", price: 20, category: "Milk Tea" },
+  { name: "Ginger Cardamom Tea", price: 20, category: "Milk Tea" },
+  { name: "Kashmir Tea", price: 25, category: "Milk Tea" },
+  { name: "Country Sugar", price: 5, category: "Milk Tea" },
+  { name: "Parcel", price: 5, category: "Milk Tea" },
+  
+  // Milk
+  { name: "Milk", price: 15, category: "Milk" },
+  { name: "Almonds Milk", price: 20, category: "Milk" },
+  { name: "Coffee", price: 20, category: "Milk" },
+  { name: "Black Coffee", price: 15, category: "Milk" },
+  { name: "Pepper Milk", price: 25, category: "Milk" },
+  { name: "Horlicks", price: 20, category: "Milk" },
+  { name: "Boost", price: 20, category: "Milk" },
+  
+  // Tea
+  { name: "Black Tea", price: 15, category: "Tea" },
+  { name: "Lemon Tea", price: 15, category: "Tea" },
+  { name: "Green Tea", price: 15, category: "Tea" },
+  { name: "Black Ginger Tea", price: 20, category: "Tea" },
+  { name: "Ginger Lemon Tea", price: 20, category: "Tea" },
+  { name: "Mint Tea", price: 15, category: "Tea" },
+  { name: "Pepper Tea", price: 15, category: "Tea" },
+  { name: "Kashmir Tea", price: 20, category: "Tea" },
+  { name: "Cumin Tea", price: 15, category: "Tea" },
+  { name: "Cumin Ginger Tea", price: 20, category: "Tea" },
+  { name: "Pepper+Ginger Tea", price: 20, category: "Tea" },
+  
+  // Natural Flower Tea
+  { name: "Jasmine Tea", price: 20, category: "Natural Flower Tea" },
+  { name: "Hibiscus Tea", price: 20, category: "Natural Flower Tea" },
+  { name: "Rose Tea", price: 20, category: "Natural Flower Tea" },
+  { name: "Blue Tea", price: 20, category: "Natural Flower Tea" },
+  { name: "Chamomile Tea", price: 20, category: "Natural Flower Tea" },
+  { name: "Lavender Tea", price: 20, category: "Natural Flower Tea" },
+  
+  // Arabic Tea
+  { name: "Arabic Tea", price: 20, category: "Arabic Tea" },
+  { name: "Arabic Gawa", price: 30, category: "Arabic Tea" },
+  { name: "Turkey Gawa", price: 30, category: "Arabic Tea" },
+  
+  // Snacks
+  { name: "Samosa", price: 12, category: "Snacks" },
+  { name: "Big Samosa", price: 15, category: "Snacks" },
+  { name: "Veg Puff", price: 25, category: "Snacks" },
+  { name: "Egg Puff", price: 28, category: "Snacks" },
+  
+  // Sandwich
+  { name: "Vegetable", price: 0, category: "Sandwich" },
+  { name: "Paneer", price: 0, category: "Sandwich" },
+  { name: "Mushroom", price: 0, category: "Sandwich" },
+  { name: "Cheese", price: 0, category: "Sandwich" },
+  { name: "Cholate", price: 0, category: "Sandwich" },
+  { name: "Jam", price: 0, category: "Sandwich" },
+  
+  // Mojitos
+  { name: "Blue Curacao", price: 0, category: "Mojitos" },
+  { name: "Blue Berry", price: 0, category: "Mojitos" },
+  { name: "Rasaberry", price: 0, category: "Mojitos" },
+  { name: "Strawberry", price: 0, category: "Mojitos" },
+  { name: "Orange", price: 0, category: "Mojitos" },
+  { name: "Lemon Mint", price: 0, category: "Mojitos" },
+  { name: "Kala Katta", price: 0, category: "Mojitos" },
+  { name: "Green Apple", price: 0, category: "Mojitos" },
+  { name: "Bubble Gum", price: 0, category: "Mojitos" },
+  { name: "Parcel", price: 0, category: "Mojitos" },
+  
+  // Milk Shake
+  { name: "Rose Milk", price: 0, category: "Milk Shake" },
+  { name: "Strawberry", price: 0, category: "Milk Shake" },
+  { name: "Blue Berry", price: 0, category: "Milk Shake" },
+  { name: "Orange", price: 0, category: "Milk Shake" },
+  { name: "Mango", price: 0, category: "Milk Shake" },
+  { name: "Kiwi", price: 0, category: "Milk Shake" },
+  { name: "Pineapple", price: 0, category: "Milk Shake" },
+  { name: "Chocolate", price: 0, category: "Milk Shake" },
+  { name: "Sapja", price: 0, category: "Milk Shake" },
+  { name: "Dates", price: 0, category: "Milk Shake" },
+  { name: "Oreo", price: 0, category: "Milk Shake" },
+  { name: "Badam", price: 0, category: "Milk Shake" },
+  { name: "Pista", price: 0, category: "Milk Shake" },
+  { name: "Banana", price: 0, category: "Milk Shake" },
+  { name: "Parcel", price: 0, category: "Milk Shake" },
+  
+  // Fresh Juice
+  { name: "Lemon Juice", price: 0, category: "Fresh Juice" },
+  { name: "Lemon Soda", price: 0, category: "Fresh Juice" },
+  { name: "Banana", price: 0, category: "Fresh Juice" },
+  { name: "Apple", price: 0, category: "Fresh Juice" },
+  { name: "Orange", price: 0, category: "Fresh Juice" },
+  { name: "Mango", price: 0, category: "Fresh Juice" },
+  { name: "Grapes", price: 0, category: "Fresh Juice" },
+  { name: "Pomegranate", price: 0, category: "Fresh Juice" },
+  { name: "Water Melon", price: 0, category: "Fresh Juice" },
+  { name: "Musk Melon", price: 0, category: "Fresh Juice" },
+  { name: "Pineapple", price: 0, category: "Fresh Juice" },
+  { name: "Sweet Lime", price: 0, category: "Fresh Juice" },
+  { name: "Papaya", price: 0, category: "Fresh Juice" },
+];
 
 export const AddSaleForm = () => {
   const [itemName, setItemName] = useState("");
@@ -13,6 +119,14 @@ export const AddSaleForm = () => {
   const [price, setPrice] = useState("");
   const { addSale } = useSalesData();
   const { toast } = useToast();
+
+  const handleMenuItemSelect = (value: string) => {
+    const selectedItem = MENU_ITEMS.find(item => `${item.name} - ${item.category}` === value);
+    if (selectedItem) {
+      setItemName(selectedItem.name);
+      setPrice(selectedItem.price.toString());
+    }
+  };
 
   const handleSubmit = (e: React.FormEvent) => {
     e.preventDefault();
@@ -65,6 +179,25 @@ export const AddSaleForm = () => {
       </CardHeader>
       <CardContent>
         <form onSubmit={handleSubmit} className="space-y-4">
+          <div className="space-y-2">
+            <Label htmlFor="menuSelect">Quick Select (Tea Traffic Menu)</Label>
+            <Select onValueChange={handleMenuItemSelect}>
+              <SelectTrigger className="text-base">
+                <SelectValue placeholder="Select from menu..." />
+              </SelectTrigger>
+              <SelectContent>
+                {MENU_ITEMS.map((item, index) => (
+                  <SelectItem 
+                    key={index} 
+                    value={`${item.name} - ${item.category}`}
+                  >
+                    {item.name} - {item.category} {item.price > 0 && `(₹${item.price})`}
+                  </SelectItem>
+                ))}
+              </SelectContent>
+            </Select>
+          </div>
+          
           <div className="space-y-2">
             <Label htmlFor="itemName">Item Name</Label>
             <Input
