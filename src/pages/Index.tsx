@@ -62,12 +62,12 @@ const Index = () => {
       </header>
 
       {/* Main Content */}
-      <main className="max-w-7xl mx-auto px-4 py-6 pb-20">
+      <main className="max-w-7xl mx-auto px-4 py-6 pr-20">
         {renderContent()}
       </main>
 
-      {/* Bottom Navigation */}
-      <div className="fixed bottom-0 left-0 right-0 z-50">
+      {/* Corner Navigation */}
+      <div className="fixed top-4 right-4 z-50">
         <Navigation activeTab={activeTab} onTabChange={setActiveTab} />
       </div>
     </div>
