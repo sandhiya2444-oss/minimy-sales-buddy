@@ -16,8 +16,8 @@ export const Navigation = ({ activeTab, onTabChange }: NavigationProps) => {
   ];
 
   return (
-    <div className="bg-background border border-border rounded-lg shadow-lg">
-      <div className="flex flex-col items-center p-2 gap-1">
+    <div className="bg-background border-t border-border">
+      <div className="flex justify-around items-center p-2">
         {tabs.map((tab) => {
           const Icon = tab.icon;
           const isActive = activeTab === tab.id;
@@ -29,7 +29,7 @@ export const Navigation = ({ activeTab, onTabChange }: NavigationProps) => {
               size="sm"
               onClick={() => onTabChange(tab.id)}
               className={cn(
-                "flex flex-col items-center gap-1 h-auto p-2 min-w-12",
+                "flex flex-col items-center gap-1 h-auto p-2 min-w-0 flex-1",
                 isActive && "text-primary bg-primary/10"
               )}
             >
