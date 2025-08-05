@@ -4,7 +4,7 @@ import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
-import { Plus, ShoppingCart } from "lucide-react";
+import { Plus, ShoppingCart, Trash2 } from "lucide-react";
 import { useSalesData } from "@/hooks/useSalesData";
 import { useToast } from "@/hooks/use-toast";
 
@@ -120,8 +120,18 @@ export const AddSaleForm = () => {
   const [itemName, setItemName] = useState("");
   const [quantity, setQuantity] = useState("");
   const [price, setPrice] = useState("");
-  const { addSale } = useSalesData();
+  const { addSale, sales, deleteSale } = useSalesData();
   const { toast } = useToast();
+
+  const recentSales = sales.slice(0, 5); // Show last 5 sales
+
+  const handleDelete = (id: string, itemName: string) => {
+    deleteSale(id);
+    toast({
+      title: "Sale Removed",
+      description: `Removed ${itemName} from sales`,
+    });
+  };
 
   const handleMenuItemSelect = (value: string) => {
     const selectedItem = MENU_ITEMS.find(item => `${item.name} - ${item.category}` === value);
@@ -173,80 +183,115 @@ export const AddSaleForm = () => {
   };
 
   return (
-    <Card>
-      <CardHeader>
-        <CardTitle className="flex items-center gap-2">
-          <ShoppingCart className="h-5 w-5 text-primary" />
-          Add New Sale
-        </CardTitle>
-      </CardHeader>
-      <CardContent>
-        <form onSubmit={handleSubmit} className="space-y-4">
-          <div className="space-y-2">
-            <Label htmlFor="menuSelect">Quick Select (Tea Traffic Menu)</Label>
-            <Select onValueChange={handleMenuItemSelect}>
-              <SelectTrigger className="text-base">
-                <SelectValue placeholder="Select from menu..." />
-              </SelectTrigger>
-              <SelectContent>
-                {MENU_ITEMS.map((item, index) => (
-                  <SelectItem 
-                    key={index} 
-                    value={`${item.name} - ${item.category}`}
-                  >
-                    {item.name} - {item.category} {item.price > 0 && `(₹${item.price})`}
-                  </SelectItem>
-                ))}
-              </SelectContent>
-            </Select>
-          </div>
-          
-          <div className="space-y-2">
-            <Label htmlFor="itemName">Item Name</Label>
-            <Input
-              id="itemName"
-              value={itemName}
-              onChange={(e) => setItemName(e.target.value)}
-              placeholder="e.g., Notebook, Pen, etc."
-              className="text-base"
-            />
-          </div>
-          
-          <div className="grid grid-cols-2 gap-4">
+    <div className="space-y-6">
+      <Card>
+        <CardHeader>
+          <CardTitle className="flex items-center gap-2">
+            <ShoppingCart className="h-5 w-5 text-primary" />
+            Add New Sale
+          </CardTitle>
+        </CardHeader>
+        <CardContent>
+          <form onSubmit={handleSubmit} className="space-y-4">
             <div className="space-y-2">
-              <Label htmlFor="quantity">Quantity</Label>
+              <Label htmlFor="menuSelect">Quick Select (Tea Traffic Menu)</Label>
+              <Select onValueChange={handleMenuItemSelect}>
+                <SelectTrigger className="text-base">
+                  <SelectValue placeholder="Select from menu..." />
+                </SelectTrigger>
+                <SelectContent>
+                  {MENU_ITEMS.map((item, index) => (
+                    <SelectItem 
+                      key={index} 
+                      value={`${item.name} - ${item.category}`}
+                    >
+                      {item.name} - {item.category} {item.price > 0 && `(₹${item.price})`}
+                    </SelectItem>
+                  ))}
+                </SelectContent>
+              </Select>
+            </div>
+            
+            <div className="space-y-2">
+              <Label htmlFor="itemName">Item Name</Label>
               <Input
-                id="quantity"
-                type="number"
-                min="1"
-                value={quantity}
-                onChange={(e) => setQuantity(e.target.value)}
-                placeholder="1"
+                id="itemName"
+                value={itemName}
+                onChange={(e) => setItemName(e.target.value)}
+                placeholder="e.g., Notebook, Pen, etc."
                 className="text-base"
               />
             </div>
             
-            <div className="space-y-2">
-              <Label htmlFor="price">Price (₹)</Label>
-              <Input
-                id="price"
-                type="number"
-                step="0.01"
-                min="0.01"
-                value={price}
-                onChange={(e) => setPrice(e.target.value)}
-                placeholder="0.00"
-                className="text-base"
-              />
+            <div className="grid grid-cols-2 gap-4">
+              <div className="space-y-2">
+                <Label htmlFor="quantity">Quantity</Label>
+                <Input
+                  id="quantity"
+                  type="number"
+                  min="1"
+                  value={quantity}
+                  onChange={(e) => setQuantity(e.target.value)}
+                  placeholder="1"
+                  className="text-base"
+                />
+              </div>
+              
+              <div className="space-y-2">
+                <Label htmlFor="price">Price (₹)</Label>
+                <Input
+                  id="price"
+                  type="number"
+                  step="0.01"
+                  min="0.01"
+                  value={price}
+                  onChange={(e) => setPrice(e.target.value)}
+                  placeholder="0.00"
+                  className="text-base"
+                />
+              </div>
             </div>
-          </div>
 
-          <Button type="submit" className="w-full" size="lg">
-            <Plus className="h-4 w-4 mr-2" />
-            Add Sale
-          </Button>
-        </form>
-      </CardContent>
-    </Card>
+            <Button type="submit" className="w-full" size="lg">
+              <Plus className="h-4 w-4 mr-2" />
+              Add Sale
+            </Button>
+          </form>
+        </CardContent>
+      </Card>
+
+      {/* Recent Sales for Quick Removal */}
+      {recentSales.length > 0 && (
+        <Card>
+          <CardHeader>
+            <CardTitle className="text-lg">Recent Sales - Quick Remove</CardTitle>
+          </CardHeader>
+          <CardContent>
+            <div className="space-y-2">
+              {recentSales.map((sale) => (
+                <div key={sale.id} className="flex items-center justify-between p-3 bg-muted rounded-lg">
+                  <div className="flex-1">
+                    <div className="font-medium">{sale.name}</div>
+                    <div className="text-sm text-muted-foreground">
+                      {sale.quantity}x ₹{sale.price} = ₹{sale.total.toFixed(2)}
+                    </div>
+                    <div className="text-xs text-muted-foreground">
+                      {sale.timestamp.toLocaleTimeString()}
+                    </div>
+                  </div>
+                  <Button
+                    variant="destructive"
+                    size="sm"
+                    onClick={() => handleDelete(sale.id, sale.name)}
+                  >
+                    <Trash2 className="h-4 w-4" />
+                  </Button>
+                </div>
+              ))}
+            </div>
+          </CardContent>
+        </Card>
+      )}
+    </div>
   );
 };

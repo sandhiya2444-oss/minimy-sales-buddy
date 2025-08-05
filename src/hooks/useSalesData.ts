@@ -104,6 +104,40 @@ export const useSalesData = () => {
     };
   };
 
+  const getMonthlySummary = () => {
+    const now = new Date();
+    const monthAgo = new Date(now.getFullYear(), now.getMonth(), 1);
+    
+    const monthSales = sales.filter(sale => sale.timestamp >= monthAgo);
+    const totalRevenue = monthSales.reduce((sum, sale) => sum + sale.total, 0);
+    const totalItems = monthSales.reduce((sum, sale) => sum + sale.quantity, 0);
+    
+    return {
+      totalSales: monthSales.length,
+      totalRevenue,
+      totalItems,
+      averageDaily: totalRevenue / now.getDate()
+    };
+  };
+
+  const getYearlySummary = () => {
+    const now = new Date();
+    const yearAgo = new Date(now.getFullYear(), 0, 1);
+    
+    const yearSales = sales.filter(sale => sale.timestamp >= yearAgo);
+    const totalRevenue = yearSales.reduce((sum, sale) => sum + sale.total, 0);
+    const totalItems = yearSales.reduce((sum, sale) => sum + sale.quantity, 0);
+    
+    const daysInYear = Math.floor((now.getTime() - yearAgo.getTime()) / (1000 * 60 * 60 * 24)) + 1;
+    
+    return {
+      totalSales: yearSales.length,
+      totalRevenue,
+      totalItems,
+      averageDaily: totalRevenue / daysInYear
+    };
+  };
+
   return {
     sales,
     addSale,
@@ -111,6 +145,8 @@ export const useSalesData = () => {
     getTodaysSales,
     getDailySummary,
     getProductStats,
-    getWeeklySummary
+    getWeeklySummary,
+    getMonthlySummary,
+    getYearlySummary
   };
 };
