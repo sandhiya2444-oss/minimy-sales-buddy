@@ -123,7 +123,7 @@ export const AddSaleForm = () => {
   const { addSale, sales, deleteSale } = useSalesData();
   const { toast } = useToast();
 
-  const recentSales = sales.slice(0, 5); // Show last 5 sales
+  // Show all sales, most recent first
 
   const handleDelete = (id: string, itemName: string) => {
     deleteSale(id);
@@ -260,15 +260,21 @@ export const AddSaleForm = () => {
         </CardContent>
       </Card>
 
-      {/* Recent Sales for Quick Removal */}
-      {recentSales.length > 0 && (
-        <Card>
-          <CardHeader>
-            <CardTitle className="text-lg">Recent Sales - Quick Remove</CardTitle>
-          </CardHeader>
-          <CardContent>
-            <div className="space-y-2">
-              {recentSales.map((sale) => (
+      {/* All Sales with Delete Options */}
+      <Card>
+        <CardHeader>
+          <CardTitle className="text-lg">
+            Manage Sales ({sales.length} total)
+          </CardTitle>
+        </CardHeader>
+        <CardContent>
+          {sales.length === 0 ? (
+            <p className="text-muted-foreground text-center py-4">
+              No sales added yet. Add your first sale above!
+            </p>
+          ) : (
+            <div className="space-y-2 max-h-96 overflow-y-auto">
+              {sales.map((sale) => (
                 <div key={sale.id} className="flex items-center justify-between p-3 bg-muted rounded-lg">
                   <div className="flex-1">
                     <div className="font-medium">{sale.name}</div>
@@ -276,22 +282,23 @@ export const AddSaleForm = () => {
                       {sale.quantity}x ₹{sale.price} = ₹{sale.total.toFixed(2)}
                     </div>
                     <div className="text-xs text-muted-foreground">
-                      {sale.timestamp.toLocaleTimeString()}
+                      {sale.timestamp.toLocaleDateString()} at {sale.timestamp.toLocaleTimeString()}
                     </div>
                   </div>
                   <Button
                     variant="destructive"
                     size="sm"
                     onClick={() => handleDelete(sale.id, sale.name)}
+                    className="ml-2"
                   >
                     <Trash2 className="h-4 w-4" />
                   </Button>
                 </div>
               ))}
             </div>
-          </CardContent>
-        </Card>
-      )}
+          )}
+        </CardContent>
+      </Card>
     </div>
   );
 };
