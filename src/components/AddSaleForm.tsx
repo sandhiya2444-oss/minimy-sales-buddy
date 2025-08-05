@@ -111,6 +111,7 @@ const MENU_ITEMS = [
   { name: "Pineapple", price: 0, category: "Fresh Juice" },
   { name: "Sweet Lime", price: 0, category: "Fresh Juice" },
   { name: "Papaya", price: 0, category: "Fresh Juice" },
+  { name: "Fig Fresh Juice", price: 0, category: "Fresh Juice" },
   
   // Other Items
   { name: "Other", price: 0, category: "Other" },
