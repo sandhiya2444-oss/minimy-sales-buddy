@@ -123,6 +123,7 @@ export const AddSaleForm = () => {
   const [quantity, setQuantity] = useState("");
   const [price, setPrice] = useState("");
   const [includeParcel, setIncludeParcel] = useState(false);
+  const [parcelRate, setParcelRate] = useState("5");
   const { addSale, sales, deleteSale } = useSalesData();
   const { toast } = useToast();
 
@@ -158,7 +159,8 @@ export const AddSaleForm = () => {
 
     const quantityNum = parseInt(quantity);
     const priceNum = parseFloat(price);
-    const finalPrice = includeParcel ? priceNum + 5 : priceNum;
+    const parcelRateNum = parseFloat(parcelRate);
+    const finalPrice = includeParcel ? priceNum + parcelRateNum : priceNum;
 
     if (quantityNum <= 0 || priceNum <= 0) {
       toast({
@@ -259,25 +261,45 @@ export const AddSaleForm = () => {
               </div>
             </div>
 
-            <div className="flex items-center space-x-2 p-3 bg-muted/50 rounded-lg">
-              <Checkbox 
-                id="parcel" 
-                checked={includeParcel}
-                onCheckedChange={(checked) => setIncludeParcel(checked === true)}
-              />
-              <Label htmlFor="parcel" className="text-sm font-medium">
-                Add Parcel (+₹5)
-              </Label>
+            <div className="space-y-3 p-3 bg-muted/50 rounded-lg">
+              <div className="flex items-center space-x-2">
+                <Checkbox 
+                  id="parcel" 
+                  checked={includeParcel}
+                  onCheckedChange={(checked) => setIncludeParcel(checked === true)}
+                />
+                <Label htmlFor="parcel" className="text-sm font-medium">
+                  Add Parcel (+₹{parcelRate})
+                </Label>
+                {includeParcel && (
+                  <span className="ml-auto text-sm text-primary font-medium">
+                    +₹{parseFloat(parcelRate || "0").toFixed(2)}
+                  </span>
+                )}
+              </div>
+              
               {includeParcel && (
-                <span className="ml-auto text-sm text-primary font-medium">
-                  +₹5.00
-                </span>
+                <div className="flex items-center space-x-2">
+                  <Label htmlFor="parcelRate" className="text-xs text-muted-foreground min-w-fit">
+                    Parcel Rate:
+                  </Label>
+                  <Input
+                    id="parcelRate"
+                    type="number"
+                    step="0.01"
+                    min="0.01"
+                    value={parcelRate}
+                    onChange={(e) => setParcelRate(e.target.value)}
+                    className="text-sm h-8"
+                    placeholder="5.00"
+                  />
+                </div>
               )}
             </div>
 
             {price && (
               <div className="text-sm text-muted-foreground text-center">
-                Total per item: ₹{includeParcel ? (parseFloat(price) + 5).toFixed(2) : parseFloat(price || "0").toFixed(2)}
+                Total per item: ₹{includeParcel ? (parseFloat(price) + parseFloat(parcelRate || "0")).toFixed(2) : parseFloat(price || "0").toFixed(2)}
               </div>
             )}
 
