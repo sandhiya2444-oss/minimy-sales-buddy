@@ -4,6 +4,7 @@ import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
+import { Checkbox } from "@/components/ui/checkbox";
 import { Plus, ShoppingCart, Trash2 } from "lucide-react";
 import { useSalesData } from "@/hooks/useSalesData";
 import { useToast } from "@/hooks/use-toast";
@@ -30,7 +31,7 @@ const MENU_ITEMS = [
   
   // Tea
   { name: "Black Tea", price: 15, category: "Tea" },
-  { name: "Lemon Tea", price: 15, category: "Tea" },
+  { name: "Lemon Tea", price: 20, category: "Tea" },
   { name: "Green Tea", price: 15, category: "Tea" },
   { name: "Black Ginger Tea", price: 20, category: "Tea" },
   { name: "Ginger Lemon Tea", price: 20, category: "Tea" },
@@ -121,6 +122,7 @@ export const AddSaleForm = () => {
   const [itemName, setItemName] = useState("");
   const [quantity, setQuantity] = useState("");
   const [price, setPrice] = useState("");
+  const [includeParcel, setIncludeParcel] = useState(false);
   const { addSale, sales, deleteSale } = useSalesData();
   const { toast } = useToast();
 
@@ -156,6 +158,7 @@ export const AddSaleForm = () => {
 
     const quantityNum = parseInt(quantity);
     const priceNum = parseFloat(price);
+    const finalPrice = includeParcel ? priceNum + 5 : priceNum;
 
     if (quantityNum <= 0 || priceNum <= 0) {
       toast({
@@ -166,20 +169,23 @@ export const AddSaleForm = () => {
       return;
     }
 
+    const itemNameWithParcel = includeParcel ? `${itemName.trim()} + Parcel` : itemName.trim();
+
     addSale({
-      name: itemName.trim(),
+      name: itemNameWithParcel,
       quantity: quantityNum,
-      price: priceNum
+      price: finalPrice
     });
 
     // Reset form
     setItemName("");
     setQuantity("");
     setPrice("");
+    setIncludeParcel(false);
 
     toast({
       title: "Sale Added",
-      description: `${quantityNum}x ${itemName} - ₹${(quantityNum * priceNum).toFixed(2)}`,
+      description: `${quantityNum}x ${itemNameWithParcel} - ₹${(quantityNum * finalPrice).toFixed(2)}`,
     });
   };
 
@@ -252,6 +258,28 @@ export const AddSaleForm = () => {
                 />
               </div>
             </div>
+
+            <div className="flex items-center space-x-2 p-3 bg-muted/50 rounded-lg">
+              <Checkbox 
+                id="parcel" 
+                checked={includeParcel}
+                onCheckedChange={(checked) => setIncludeParcel(checked === true)}
+              />
+              <Label htmlFor="parcel" className="text-sm font-medium">
+                Add Parcel (+₹5)
+              </Label>
+              {includeParcel && (
+                <span className="ml-auto text-sm text-primary font-medium">
+                  +₹5.00
+                </span>
+              )}
+            </div>
+
+            {price && (
+              <div className="text-sm text-muted-foreground text-center">
+                Total per item: ₹{includeParcel ? (parseFloat(price) + 5).toFixed(2) : parseFloat(price || "0").toFixed(2)}
+              </div>
+            )}
 
             <Button type="submit" className="w-full" size="lg">
               <Plus className="h-4 w-4 mr-2" />
