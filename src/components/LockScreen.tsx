@@ -20,27 +20,32 @@ const LockScreen: React.FC<LockScreenProps> = ({ onAuthenticated }) => {
     e.preventDefault();
     setIsLoading(true);
 
-    // Debug log to check what's being read
-    console.log('Username entered:', username);
-    console.log('Password entered:', password);
-    console.log('Username length:', username.length);
-    console.log('Password length:', password.length);
+    // Get form data directly from the form
+    const form = e.target as HTMLFormElement;
+    const formData = new FormData(form);
+    const usernameInput = formData.get('username') as string;
+    const passwordInput = formData.get('password') as string;
+
+    console.log('Form Username:', usernameInput);
+    console.log('Form Password:', passwordInput);
+    console.log('State Username:', username);
+    console.log('State Password:', password);
 
     // Simulate loading for better UX
     setTimeout(() => {
-      // Trim whitespace and check credentials
-      const trimmedUsername = username.trim();
-      const trimmedPassword = password.trim();
+      // Check both form data and state values
+      const finalUsername = usernameInput || username;
+      const finalPassword = passwordInput || password;
       
-      if (trimmedUsername === 'Tea_Traffic' && trimmedPassword === 'Teatraffic@7860') {
+      if (finalUsername === 'Tea_Traffic' && finalPassword === 'Teatraffic@7860') {
         localStorage.setItem('tea_traffic_authenticated', 'true');
         toast.success('Login successful! Welcome to Tea Traffic');
         onAuthenticated();
       } else {
-        toast.error(`Invalid credentials. Please try again. Username: "${trimmedUsername}", Password length: ${trimmedPassword.length}`);
+        toast.error(`Login failed. Username: "${finalUsername}", Password: "${finalPassword}"`);
       }
       setIsLoading(false);
-    }, 1000);
+    }, 500);
   };
 
   return (
@@ -62,6 +67,7 @@ const LockScreen: React.FC<LockScreenProps> = ({ onAuthenticated }) => {
                 <Label htmlFor="username">Username</Label>
                 <Input
                   id="username"
+                  name="username"
                   type="text"
                   placeholder="Enter username"
                   value={username}
@@ -75,6 +81,7 @@ const LockScreen: React.FC<LockScreenProps> = ({ onAuthenticated }) => {
                 <div className="relative">
                   <Input
                     id="password"
+                    name="password"
                     type={showPassword ? 'text' : 'password'}
                     placeholder="Enter password"
                     value={password}
