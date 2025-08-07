@@ -20,14 +20,24 @@ const LockScreen: React.FC<LockScreenProps> = ({ onAuthenticated }) => {
     e.preventDefault();
     setIsLoading(true);
 
+    // Debug log to check what's being read
+    console.log('Username entered:', username);
+    console.log('Password entered:', password);
+    console.log('Username length:', username.length);
+    console.log('Password length:', password.length);
+
     // Simulate loading for better UX
     setTimeout(() => {
-      if (username === 'Tea_Traffic' && password === 'Teatraffic@7860') {
+      // Trim whitespace and check credentials
+      const trimmedUsername = username.trim();
+      const trimmedPassword = password.trim();
+      
+      if (trimmedUsername === 'Tea_Traffic' && trimmedPassword === 'Teatraffic@7860') {
         localStorage.setItem('tea_traffic_authenticated', 'true');
         toast.success('Login successful! Welcome to Tea Traffic');
         onAuthenticated();
       } else {
-        toast.error('Invalid credentials. Please try again.');
+        toast.error(`Invalid credentials. Please try again. Username: "${trimmedUsername}", Password length: ${trimmedPassword.length}`);
       }
       setIsLoading(false);
     }, 1000);
