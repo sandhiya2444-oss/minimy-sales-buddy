@@ -1,6 +1,6 @@
 import { LineChart, Line, XAxis, YAxis, CartesianGrid, Tooltip, ResponsiveContainer } from 'recharts';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
-import { useSalesData } from '@/hooks/useSalesData';
+import { useSupabaseSalesData } from '@/hooks/useSupabaseSalesData';
 import { TrendingUp, TrendingDown, Minus } from 'lucide-react';
 
 interface ForecastData {
@@ -11,7 +11,7 @@ interface ForecastData {
 }
 
 export const SalesForecast = () => {
-  const { sales } = useSalesData();
+  const { sales } = useSupabaseSalesData();
 
   const generateForecast = (): ForecastData[] => {
     try {

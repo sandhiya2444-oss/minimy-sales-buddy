@@ -1,9 +1,9 @@
 import { IndianRupee, Package, TrendingUp, Calendar } from "lucide-react";
 import { StatCard } from "./StatCard";
-import { useSalesData } from "@/hooks/useSalesData";
+import { useSupabaseSalesData } from "@/hooks/useSupabaseSalesData";
 
 export const DashboardStats = () => {
-  const { getDailySummary, getWeeklySummary, getMonthlySummary, getYearlySummary } = useSalesData();
+  const { getDailySummary, getWeeklySummary, getMonthlySummary, getYearlySummary } = useSupabaseSalesData();
   const todayStats = getDailySummary();
   const weekStats = getWeeklySummary();
   const monthStats = getMonthlySummary();

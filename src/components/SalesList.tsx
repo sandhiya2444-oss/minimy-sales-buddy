@@ -1,19 +1,27 @@
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
 import { Trash2, Package, Clock, IndianRupee } from "lucide-react";
-import { useSalesData } from "@/hooks/useSalesData";
+import { useSupabaseSalesData } from "@/hooks/useSupabaseSalesData";
 import { useToast } from "@/hooks/use-toast";
 
 export const SalesList = () => {
-  const { sales, deleteSale } = useSalesData();
+  const { sales, deleteSale } = useSupabaseSalesData();
   const { toast } = useToast();
 
-  const handleDelete = (id: string, itemName: string) => {
-    deleteSale(id);
-    toast({
-      title: "Sale Deleted",
-      description: `Removed ${itemName} from sales`,
-    });
+  const handleDelete = async (id: string, itemName: string) => {
+    try {
+      await deleteSale(id);
+      toast({
+        title: "Sale Deleted",
+        description: `Removed ${itemName} from sales`,
+      });
+    } catch (error) {
+      toast({
+        title: "Error",
+        description: "Failed to delete sale. Please try again.",
+        variant: "destructive"
+      });
+    }
   };
 
   const formatTime = (date: Date) => {

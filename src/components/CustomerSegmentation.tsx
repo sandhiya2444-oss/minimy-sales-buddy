@@ -1,6 +1,6 @@
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
 import { Badge } from '@/components/ui/badge';
-import { useSalesData } from '@/hooks/useSalesData';
+import { useSupabaseSalesData } from '@/hooks/useSupabaseSalesData';
 import { Users, Crown, Star, User } from 'lucide-react';
 import { PieChart, Pie, Cell, ResponsiveContainer, Tooltip, Legend } from 'recharts';
 
@@ -14,7 +14,7 @@ interface CustomerSegment {
 }
 
 export const CustomerSegmentation = () => {
-  const { sales, getProductStats } = useSalesData();
+  const { sales, getProductStats } = useSupabaseSalesData();
 
   const generateCustomerSegments = (): CustomerSegment[] => {
     // For demo purposes, we'll segment based on purchase patterns from sales data

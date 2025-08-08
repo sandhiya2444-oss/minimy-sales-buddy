@@ -1,10 +1,10 @@
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { BarChart, Bar, XAxis, YAxis, CartesianGrid, Tooltip, ResponsiveContainer } from 'recharts';
 import { TrendingUp } from "lucide-react";
-import { useSalesData } from "@/hooks/useSalesData";
+import { useSupabaseSalesData } from "@/hooks/useSupabaseSalesData";
 
 export const SalesChart = () => {
-  const { getProductStats } = useSalesData();
+  const { getProductStats } = useSupabaseSalesData();
   const productStats = getProductStats().slice(0, 5); // Top 5 products
 
   if (productStats.length === 0) {

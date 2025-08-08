@@ -6,7 +6,7 @@ import { Label } from "@/components/ui/label";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { Checkbox } from "@/components/ui/checkbox";
 import { Plus, ShoppingCart, Trash2 } from "lucide-react";
-import { useSalesData } from "@/hooks/useSalesData";
+import { useSupabaseSalesData } from "@/hooks/useSupabaseSalesData";
 import { useToast } from "@/hooks/use-toast";
 
 const MENU_ITEMS = [
@@ -124,17 +124,25 @@ export const AddSaleForm = () => {
   const [price, setPrice] = useState("");
   const [includeParcel, setIncludeParcel] = useState(false);
   const [parcelRate, setParcelRate] = useState("5");
-  const { addSale, sales, deleteSale } = useSalesData();
+  const { addSale, sales, deleteSale, loading } = useSupabaseSalesData();
   const { toast } = useToast();
 
   // Show all sales, most recent first
 
-  const handleDelete = (id: string, itemName: string) => {
-    deleteSale(id);
-    toast({
-      title: "Sale Removed",
-      description: `Removed ${itemName} from sales`,
-    });
+  const handleDelete = async (id: string, itemName: string) => {
+    try {
+      await deleteSale(id);
+      toast({
+        title: "Sale Removed",
+        description: `Removed ${itemName} from sales`,
+      });
+    } catch (error) {
+      toast({
+        title: "Error",
+        description: "Failed to remove sale. Please try again.",
+        variant: "destructive"
+      });
+    }
   };
 
   const handleMenuItemSelect = (value: string) => {
@@ -145,7 +153,7 @@ export const AddSaleForm = () => {
     }
   };
 
-  const handleSubmit = (e: React.FormEvent) => {
+  const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
     
     if (!itemName.trim() || !quantity || !price) {
@@ -173,22 +181,30 @@ export const AddSaleForm = () => {
 
     const itemNameWithParcel = includeParcel ? `${itemName.trim()} + Parcel` : itemName.trim();
 
-    addSale({
-      name: itemNameWithParcel,
-      quantity: quantityNum,
-      price: finalPrice
-    });
+    try {
+      await addSale({
+        name: itemNameWithParcel,
+        quantity: quantityNum,
+        price: finalPrice
+      });
 
-    // Reset form
-    setItemName("");
-    setQuantity("");
-    setPrice("");
-    setIncludeParcel(false);
+      // Reset form
+      setItemName("");
+      setQuantity("");
+      setPrice("");
+      setIncludeParcel(false);
 
-    toast({
-      title: "Sale Added",
-      description: `${quantityNum}x ${itemNameWithParcel} - ₹${(quantityNum * finalPrice).toFixed(2)}`,
-    });
+      toast({
+        title: "Sale Added",
+        description: `${quantityNum}x ${itemNameWithParcel} - ₹${(quantityNum * finalPrice).toFixed(2)}`,
+      });
+    } catch (error) {
+      toast({
+        title: "Error",
+        description: "Failed to add sale. Please try again.",
+        variant: "destructive"
+      });
+    }
   };
 
   return (
@@ -319,7 +335,11 @@ export const AddSaleForm = () => {
           </CardTitle>
         </CardHeader>
         <CardContent>
-          {sales.length === 0 ? (
+          {loading ? (
+            <p className="text-muted-foreground text-center py-4">
+              Loading sales data...
+            </p>
+          ) : sales.length === 0 ? (
             <p className="text-muted-foreground text-center py-4">
               No sales added yet. Add your first sale above!
             </p>

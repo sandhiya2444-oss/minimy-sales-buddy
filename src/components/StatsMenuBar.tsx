@@ -5,11 +5,11 @@ import {
   MenubarMenu,
   MenubarTrigger,
 } from "@/components/ui/menubar";
-import { useSalesData } from "@/hooks/useSalesData";
+import { useSupabaseSalesData } from "@/hooks/useSupabaseSalesData";
 import { IndianRupee, Package, TrendingUp, Calendar } from "lucide-react";
 
 export const StatsMenuBar = () => {
-  const { getDailySummary, getWeeklySummary } = useSalesData();
+  const { getDailySummary, getWeeklySummary } = useSupabaseSalesData();
   const todayStats = getDailySummary();
   const weekStats = getWeeklySummary();
 
