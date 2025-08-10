@@ -120,10 +120,12 @@ const MENU_ITEMS = [
 
 export const AddSaleForm = () => {
   const [itemName, setItemName] = useState("");
-  const [quantity, setQuantity] = useState("");
+  const [quantity, setQuantity] = useState("1");
   const [price, setPrice] = useState("");
   const [includeParcel, setIncludeParcel] = useState(false);
   const [parcelRate, setParcelRate] = useState("5");
+  const [showSuggestions, setShowSuggestions] = useState(false);
+  const [filteredItems, setFilteredItems] = useState(MENU_ITEMS);
   const { addSale, sales, deleteSale, loading } = useSupabaseSalesData();
   const { toast } = useToast();
 
@@ -150,7 +152,28 @@ export const AddSaleForm = () => {
     if (selectedItem) {
       setItemName(selectedItem.name);
       setPrice(selectedItem.price.toString());
+      setShowSuggestions(false);
     }
+  };
+
+  const handleItemNameChange = (value: string) => {
+    setItemName(value);
+    
+    if (value.trim()) {
+      const filtered = MENU_ITEMS.filter(item =>
+        item.name.toLowerCase().includes(value.toLowerCase())
+      );
+      setFilteredItems(filtered);
+      setShowSuggestions(true);
+    } else {
+      setShowSuggestions(false);
+    }
+  };
+
+  const selectSuggestion = (item: typeof MENU_ITEMS[0]) => {
+    setItemName(item.name);
+    setPrice(item.price.toString());
+    setShowSuggestions(false);
   };
 
   const handleSubmit = async (e: React.FormEvent) => {
@@ -190,9 +213,10 @@ export const AddSaleForm = () => {
 
       // Reset form
       setItemName("");
-      setQuantity("");
+      setQuantity("1");
       setPrice("");
       setIncludeParcel(false);
+      setShowSuggestions(false);
 
       toast({
         title: "Sale Added",
@@ -237,15 +261,42 @@ export const AddSaleForm = () => {
               </Select>
             </div>
             
-            <div className="space-y-2">
+            <div className="space-y-2 relative">
               <Label htmlFor="itemName">Item Name</Label>
               <Input
                 id="itemName"
                 value={itemName}
-                onChange={(e) => setItemName(e.target.value)}
-                placeholder="e.g., Notebook, Pen, etc."
+                onChange={(e) => handleItemNameChange(e.target.value)}
+                onFocus={() => {
+                  if (itemName.trim()) {
+                    setShowSuggestions(true);
+                  }
+                }}
+                onBlur={() => {
+                  // Delay hiding suggestions to allow clicking
+                  setTimeout(() => setShowSuggestions(false), 150);
+                }}
+                placeholder="Type product name..."
                 className="text-base"
+                autoComplete="off"
               />
+              
+              {showSuggestions && filteredItems.length > 0 && (
+                <div className="absolute z-10 w-full mt-1 bg-background border border-border rounded-md shadow-lg max-h-60 overflow-y-auto">
+                  {filteredItems.slice(0, 8).map((item, index) => (
+                    <div
+                      key={index}
+                      className="px-3 py-2 cursor-pointer hover:bg-accent hover:text-accent-foreground border-b border-border last:border-b-0"
+                      onClick={() => selectSuggestion(item)}
+                    >
+                      <div className="font-medium">{item.name}</div>
+                      <div className="text-sm text-muted-foreground">
+                        {item.category} {item.price > 0 && `• ₹${item.price}`}
+                      </div>
+                    </div>
+                  ))}
+                </div>
+              )}
             </div>
             
             <div className="grid grid-cols-2 gap-4">
