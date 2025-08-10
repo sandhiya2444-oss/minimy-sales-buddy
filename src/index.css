@@ -1,4 +1,19 @@
 @tailwind base;
+
+/* Hide Lovable badge */
+[data-lovable-badge],
+.lovable-badge,
+#lovable-badge,
+iframe[src*="lovable"],
+div[class*="lovable-badge"],
+div[id*="lovable-badge"],
+button[class*="lovable"],
+a[href*="lovable.dev"] {
+  display: none !important;
+  visibility: hidden !important;
+  opacity: 0 !important;
+  pointer-events: none !important;
+}
 @tailwind components;
 @tailwind utilities;
 
